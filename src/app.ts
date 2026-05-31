@@ -7,6 +7,13 @@ import affiliateRoutes from './routes/affiliateRoutes';
 import authRoutes from './routes/authRoutes';
 import { AuthController } from './controllers/AuthController';
 
+declare module 'express-session' {
+  interface SessionData {
+    userId: number;
+    userName: string;
+  }
+}
+
 const app = express();
 const PORT = parseInt(process.env.PORT ?? '3000', 10);
 const SESSION_SECRET = process.env.SESSION_SECRET ?? 'dentplus-dev-secret';
