@@ -27,7 +27,9 @@ export const AuthController = {
         });
         return;
       }
+
       const { email, password } = result.data;
+
       const user = await UserModel.findByEmail(email);
       if (!user || !(await UserModel.validatePassword(password, user.password))) {
         res.render('auth/login', {
@@ -38,6 +40,7 @@ export const AuthController = {
         });
         return;
       }
+
       req.session.userId = user.id;
       req.session.userName = user.name;
       res.redirect('/affiliates');
@@ -54,6 +57,7 @@ export const AuthController = {
   async processRegister(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const result = registerSchema.safeParse(req.body);
+
       if (!result.success) {
         res.render('auth/register', {
           layout: 'auth',
@@ -63,6 +67,7 @@ export const AuthController = {
         });
         return;
       }
+
       const { name, email, password } = result.data;
       if (await UserModel.findByEmail(email)) {
         res.render('auth/register', {
@@ -73,6 +78,7 @@ export const AuthController = {
         });
         return;
       }
+      
       await UserModel.create(name, email, password);
       res.redirect('/login');
     } catch (err) {
