@@ -1,5 +1,5 @@
 import prisma from '../database/prisma';
-import bcrypt from 'bcryptjs';
+import { hashPassword, comparePassword } from '../utils/hash';
 import { User } from '../types/User';
 
 export const UserModel = {
@@ -8,11 +8,11 @@ export const UserModel = {
   },
 
   async create(name: string, email: string, password: string): Promise<User> {
-    const hashed = await bcrypt.hash(password, 10);
+    const hashed = await hashPassword(password);
     return prisma.user.create({ data: { name, email, password: hashed } });
   },
 
   validatePassword(plain: string, hashed: string): Promise<boolean> {
-    return bcrypt.compare(plain, hashed);
+    return comparePassword(plain, hashed);
   },
 };
