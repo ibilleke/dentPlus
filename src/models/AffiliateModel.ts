@@ -1,15 +1,8 @@
 import prisma from '../database/prisma';
+import { Affiliate, MembershipType } from '../types/Affiliate';
 
-export type MembershipType = 'silver' | 'gold' | 'platinum';
-
-export interface Affiliate {
-  id: number;
-  userId: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  membershipType: MembershipType;
-}
+export type { MembershipType };
+export type { Affiliate };
 
 // Porcentaje de descuento por tipo de membresía
 const DISCOUNTS: Record<MembershipType, number> = {

@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
-import { AffiliateModel, MembershipType } from '../models/AffiliateModel';
+import { AffiliateModel } from '../models/AffiliateModel';
+import { MembershipType } from '../types/Affiliate';
 import { idParamSchema } from '../validators/affiliateValidator';
 
 export const AffiliateController = {

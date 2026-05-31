@@ -1,12 +1,6 @@
 import prisma from '../database/prisma';
 import bcrypt from 'bcryptjs';
-
-interface User {
-  id: number;
-  name: string;
-  email: string;
-  password: string;
-}
+import { User } from '../types/User';
 
 export const UserModel = {
   findByEmail(email: string): Promise<User | null> {
