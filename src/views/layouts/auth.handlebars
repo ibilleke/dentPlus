@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentPlus — {{title}}</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .auth-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.1);
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 420px;
+    }
+    .auth-card h1 {
+      font-size: 1.4rem;
+      color: #1a6fbf;
+      margin-bottom: 1.8rem;
+      text-align: center;
+    }
+    .auth-card .btn-primary {
+      width: 100%;
+      padding: .65rem;
+      font-size: 1rem;
+      margin-top: .4rem;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.4rem;
+      font-size: .875rem;
+      color: #666;
+    }
+    .auth-footer a { color: #1a6fbf; text-decoration: none; font-weight: 500; }
+    .auth-footer a:hover { text-decoration: underline; }
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 2rem;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1a6fbf;
+    }
+  </style>
+</head>
+<body style="background:#f5f7fa;">
+  <div class="auth-wrapper">
+    <div>
+      <div class="auth-brand">🦷 DentPlus</div>
+      <div class="auth-card">
+        {{{body}}}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

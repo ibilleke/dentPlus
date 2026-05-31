@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  name       String
+  email      String      @unique
+  password   String
+  affiliates Affiliate[]
+}
+
+model Affiliate {
+  id             Int            @id @default(autoincrement())
+  userId         Int
+  firstName      String
+  lastName       String
+  email          String
+  membershipType MembershipType
+  user           User           @relation(fields: [userId], references: [id])
+}
+
+enum MembershipType {
+  silver
+  gold
+  platinum
+}

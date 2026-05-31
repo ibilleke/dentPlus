@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentPlus — Afiliados</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/affiliates" class="brand">🦷 DentPlus</a>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        {{#if user}}
+          <span style="color:#fff;font-size:.875rem;">{{user.name}}</span>
+          <form action="/logout" method="POST" class="inline">
+            <button type="submit" class="btn btn-sm" style="background:transparent;border-color:rgba(255,255,255,.5);color:#fff;">
+              Cerrar sesión
+            </button>
+          </form>
+        {{/if}}
+        <a href="/affiliates/new" class="btn btn-primary">+ Nuevo afiliado</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    {{{body}}}
+  </main>
+</body>
+</html>

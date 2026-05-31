@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 1234
+      POSTGRES_DB: dentplus
+    ports:
+      - "5432:5432"
+    volumes:
+      - dentplus_data:/var/lib/postgresql/data
+
+volumes:
+  dentplus_data:
