@@ -39,6 +39,7 @@ Plataforma web para administrar afiliados de una red dental, con autenticación 
 - **Simulador de descuentos** interactivo por afiliado.
 - **Persistencia en PostgreSQL** mediante Prisma ORM.
 - **Validación de datos** con Zod en formularios y rutas.
+- **Hash de contraseñas** con bcryptjs, aplicado en la capa de controlador.
 
 ---
 
@@ -66,13 +67,16 @@ Plataforma web para administrar afiliados de una red dental, con autenticación 
 
 El proyecto sigue el patrón **MVC (Model-View-Controller)**, con una capa de middleware para protección de rutas y validación de datos.
 
-| Capa           | Archivos                                          | Responsabilidad                                            |
-|----------------|---------------------------------------------------|------------------------------------------------------------|
-| **Model**      | `UserModel.ts`, `AffiliateModel.ts`               | Acceso a datos vía Prisma y lógica de negocio              |
-| **Controller** | `AuthController.ts`, `AffiliateController.ts`     | Procesar requests, invocar el modelo y seleccionar la vista |
-| **Router**     | `authRoutes.ts`, `affiliateRoutes.ts`             | Mapeo de URLs a métodos del controlador                    |
-| **View**       | `views/`                                          | Presentación de datos al usuario sin lógica de negocio     |
-| **Middleware** | `auth.ts`, `validateAffiliate.ts`                 | Protección de rutas y validación de datos de entrada       |
+| Capa           | Archivos                                          | Responsabilidad                                                          |
+|----------------|---------------------------------------------------|--------------------------------------------------------------------------|
+| **Model**      | `UserModel.ts`, `AffiliateModel.ts`               | Acceso a datos vía Prisma (operaciones de base de datos puras)           |
+| **Controller** | `AuthController.ts`, `AffiliateController.ts`     | Procesar requests, aplicar lógica de negocio (hash, validación) y seleccionar la vista |
+| **Router**     | `authRoutes.ts`, `affiliateRoutes.ts`             | Mapeo de URLs a métodos del controlador                                  |
+| **View**       | `views/`                                          | Presentación de datos al usuario sin lógica de negocio                   |
+| **Middleware** | `auth.ts`, `validateAffiliate.ts`                 | Protección de rutas y validación de datos de entrada                     |
+| **Utils**      | `utils/hash.ts`                                   | Funciones reutilizables: `hashPassword` y `comparePassword` (bcryptjs)   |
+
+> El hash de contraseñas se realiza en `AuthController` antes de persistir o comparar datos, manteniendo el modelo como una capa de acceso a datos sin efectos secundarios.
 
 ---
 
@@ -87,10 +91,10 @@ dentplus/
 │   │   ├── schema.prisma                  # Modelos y datasource PostgreSQL
 │   │   └── migrations/                    # Historial de migraciones SQL
 │   ├── models/
-│   │   ├── UserModel.ts                   # Operaciones de usuario (buscar, crear, validar)
+│   │   ├── UserModel.ts                   # Operaciones de usuario (buscar, crear)
 │   │   └── AffiliateModel.ts              # CRUD de afiliados y cálculo de descuentos
 │   ├── controllers/
-│   │   ├── AuthController.ts              # Login, registro y logout
+│   │   ├── AuthController.ts              # Login, registro y logout (incluye hash de contraseñas)
 │   │   └── AffiliateController.ts         # Acciones CRUD y simulador
 │   ├── routes/
 │   │   ├── authRoutes.ts                  # Rutas de autenticación
@@ -102,7 +106,11 @@ dentplus/
 │   │   ├── userValidator.ts               # Esquemas Zod para login/registro
 │   │   └── affiliateValidator.ts          # Esquemas Zod para afiliados
 │   ├── types/
+│   │   ├── User.ts                        # Interfaz User
+│   │   ├── Affiliate.ts                   # Interfaz Affiliate
 │   │   └── express-session.d.ts           # Extensión de tipos de sesión
+│   ├── utils/
+│   │   └── hash.ts                        # hashPassword y comparePassword (bcryptjs)
 │   └── views/
 │       ├── layouts/
 │       │   ├── main.handlebars            # Layout principal (con navegación)
@@ -143,13 +151,16 @@ cp .env.example .env
 
 ## Instalación y Uso
 
-### Requisitos previos
+### Requisitos previos (comunes)
 
 - [Node.js](https://nodejs.org/) v18 o superior
 - [pnpm](https://pnpm.io/) v8 o superior
-- [Docker](https://www.docker.com/) (para levantar PostgreSQL en un contenedor)
 
-### Pasos
+---
+
+### Con Docker (recomendado)
+
+Requiere [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado y corriendo.
 
 **1. Clonar el repositorio**
 
@@ -170,12 +181,77 @@ pnpm install
 cp .env.example .env
 ```
 
-Edita el archivo `.env` y completa los valores correspondientes a tu entorno.
+Edita `.env` y usa los valores del contenedor de Docker:
 
-**4. Levantar la base de datos con Docker**
+```env
+DATABASE_URL="postgresql://postgres:1234@localhost:5432/dentplus"
+PORT=3000
+SESSION_SECRET="un-secreto-largo-y-aleatorio"
+NODE_ENV=development
+```
+
+**4. Levantar la base de datos**
 
 ```bash
 docker compose up -d
+```
+
+Esto inicia un contenedor PostgreSQL 16 con los datos persistidos en un volumen Docker.
+
+**5. Ejecutar las migraciones**
+
+```bash
+pnpm db:migrate
+```
+
+**6. Iniciar en modo desarrollo**
+
+```bash
+pnpm dev
+```
+
+La aplicación estará disponible en **http://localhost:3000**
+
+---
+
+### Sin Docker
+
+Requiere tener **PostgreSQL instalado localmente** (v14 o superior recomendado).
+
+**1. Clonar el repositorio**
+
+```bash
+git clone <url-del-repositorio>
+cd dentplus
+```
+
+**2. Instalar dependencias**
+
+```bash
+pnpm install
+```
+
+**3. Crear la base de datos en PostgreSQL**
+
+Desde `psql` u otro cliente:
+
+```sql
+CREATE DATABASE dentplus;
+```
+
+**4. Configurar variables de entorno**
+
+```bash
+cp .env.example .env
+```
+
+Edita `.env` con tus credenciales locales de PostgreSQL:
+
+```env
+DATABASE_URL="postgresql://<tu-usuario>:<tu-contraseña>@localhost:5432/dentplus"
+PORT=3000
+SESSION_SECRET="un-secreto-largo-y-aleatorio"
+NODE_ENV=development
 ```
 
 **5. Ejecutar las migraciones**
@@ -211,8 +287,8 @@ La aplicación estará disponible en **http://localhost:3000**
 
 ### Autenticación
 
-| Método | Ruta               | Descripción              |
-|--------|--------------------|--------------------------|
+| Método | Ruta               | Descripción                    |
+|--------|--------------------|--------------------------------|
 | `GET`  | `/login`           | Formulario de inicio de sesión |
 | `POST` | `/login`           | Procesar inicio de sesión      |
 | `GET`  | `/login/register`  | Formulario de registro         |
@@ -243,7 +319,7 @@ interface User {
   id: number;
   name: string;
   email: string;       // único por usuario
-  password: string;    // almacenado con hash bcrypt
+  password: string;    // almacenado con hash bcrypt (hash aplicado en AuthController)
 }
 ```
 
@@ -292,9 +368,14 @@ Durante el desarrollo del proyecto se utilizó IA para las siguientes tareas:
 
 6. *"Revisa si la configuración actual de Docker Compose y el archivo `.env.example` son suficientes para los requerimientos de este proyecto, o si es necesario incorporar algo adicional."* — validar que el entorno dockerizado cubre todos los requisitos del proyecto.
 
+
 ### Qué aprendí del proceso
 
 - **Organización de proyecto**: separar la configuración de base de datos en su propio directorio (`src/database/`) mejora la legibilidad y el mantenimiento del proyecto. Prisma permite personalizar la ubicación del schema mediante el campo `"prisma"` en `package.json`.
+
+- **Separación de responsabilidades (MVC)**: el modelo debe limitarse al acceso a datos. La lógica de negocio, como el hash de contraseñas, pertenece al controlador, ya que es una decisión de la aplicación y no del almacenamiento.
+
+- **Utilidades reutilizables**: extraer funciones transversales (como hash) a `src/utils/` evita duplicación y permite que cualquier capa las importe sin acoplarse a una implementación concreta.
 
 - **Docker como herramienta de desarrollo**: Docker no reemplaza la aplicación, sino que resuelve el problema del entorno inconsistente ("funciona en mi máquina") al levantar servicios como PostgreSQL en contenedores controlados y reproducibles, sin instalaciones manuales en el sistema operativo.
 

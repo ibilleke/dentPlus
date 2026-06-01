@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { UserModel } from '../models/UserModel';
 import { registerSchema, loginSchema } from '../validators/userValidator';
+import { hashPassword, comparePassword } from '../utils/hash';
 
 function flattenErrors(error: ZodError): Record<string, string> {
   return Object.fromEntries(
@@ -31,7 +32,7 @@ export const AuthController = {
       const { email, password } = result.data;
 
       const user = await UserModel.findByEmail(email);
-      if (!user || !(await UserModel.validatePassword(password, user.password))) {
+      if (!user || !(await comparePassword(password, user.password))) {
         res.render('auth/login', {
           layout: 'auth',
           title: 'Iniciar sesión',
@@ -79,7 +80,8 @@ export const AuthController = {
         return;
       }
       
-      await UserModel.create(name, email, password);
+      const hashed = await hashPassword(password);
+      await UserModel.create(name, email, hashed);
       res.redirect('/login');
     } catch (err) {
       next(err);
