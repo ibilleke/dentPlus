@@ -53,7 +53,7 @@ Plataforma web para administrar afiliados de una red dental, con autenticación 
 | Express Handlebars | 7.1     | Motor de plantillas (vistas HTML)        |
 | Prisma ORM         | 5.22    | Acceso a base de datos                   |
 | PostgreSQL         | 16      | Base de datos relacional                 |
-| Docker Compose     | —       | Levanta la instancia de PostgreSQL       |
+| Docker / Compose   | —       | Imagen multi-stage y orquestación de servicios (app + PostgreSQL) |
 | express-session    | 1.19    | Manejo de sesiones de usuario            |
 | bcryptjs           | 3.0     | Hash de contraseñas                      |
 | Zod                | 4.4     | Validación de esquemas                   |
@@ -122,7 +122,9 @@ dentplus/
 │           ├── index.handlebars           # Listado de afiliados
 │           ├── show.handlebars            # Detalle + simulador de descuentos
 │           └── form.handlebars            # Formulario crear/editar
-├── docker-compose.yml                     # Servicio PostgreSQL
+├── Dockerfile                             # Multi-stage build (deps → build → runner)
+├── docker-compose.yml                     # Orquesta la app y PostgreSQL juntos
+├── .dockerignore                          # Excluye archivos innecesarios del contexto de build
 ├── .env.example                           # Variables de entorno documentadas
 ├── package.json
 └── tsconfig.json
@@ -169,48 +171,37 @@ git clone <url-del-repositorio>
 cd dentplus
 ```
 
-**2. Instalar dependencias**
+**2. (Opcional) Personalizar el secreto de sesión**
 
-```bash
-pnpm install
-```
-
-**3. Configurar variables de entorno**
-
-```bash
-cp .env.example .env
-```
-
-Edita `.env` y usa los valores del contenedor de Docker:
+Crea un archivo `.env` en la raíz del proyecto:
 
 ```env
-DATABASE_URL="postgresql://postgres:1234@localhost:5432/dentplus"
-PORT=3000
 SESSION_SECRET="un-secreto-largo-y-aleatorio"
-NODE_ENV=development
 ```
 
-**4. Levantar la base de datos**
+Si omites este paso se usará un valor por defecto válido para desarrollo local.
+
+**3. Levantar la aplicación completa**
 
 ```bash
-docker compose up -d
+docker compose up --build
 ```
 
-Esto inicia un contenedor PostgreSQL 16 con los datos persistidos en un volumen Docker.
-
-**5. Ejecutar las migraciones**
-
-```bash
-pnpm db:migrate
-```
-
-**6. Iniciar en modo desarrollo**
-
-```bash
-pnpm dev
-```
+Esto construye la imagen de la app con un multi-stage build (TypeScript → JavaScript), levanta el contenedor de PostgreSQL 16, ejecuta las migraciones automáticamente al iniciar y sirve la aplicación en el puerto 3000.
 
 La aplicación estará disponible en **http://localhost:3000**
+
+**Detener los servicios:**
+
+```bash
+docker compose down
+```
+
+**Detener y eliminar los datos persistidos:**
+
+```bash
+docker compose down -v
+```
 
 ---
 
@@ -367,6 +358,8 @@ Durante el desarrollo del proyecto se utilizó IA para las siguientes tareas:
 5. *"Explícame el propósito de Docker en el contexto del desarrollo de software: qué son los contenedores, las imágenes y los volúmenes, y cuándo conviene utilizarlos."* — obtener una explicación conceptual de Docker y su rol en entornos de desarrollo.
 
 6. *"Revisa si la configuración actual de Docker Compose y el archivo `.env.example` son suficientes para los requerimientos de este proyecto, o si es necesario incorporar algo adicional."* — validar que el entorno dockerizado cubre todos los requisitos del proyecto.
+
+7. *"Agrega un Dockerfile con multi-stage build (deps → build → runner) y actualiza el docker-compose.yml para que levante la app y PostgreSQL juntos con un solo `docker compose up --build`, sin pasos manuales adicionales."* — dockerizar completamente la aplicación para que sea reproducible en cualquier máquina.
 
 
 ### Qué aprendí del proceso
